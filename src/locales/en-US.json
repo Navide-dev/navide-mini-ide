@@ -9,5 +9,55 @@
     "pluginViews": {
       "unavailable": "This view is provided by a Navide plugin and could not be opened."
     }
+  },
+  "miniIde": {
+    "changes": {
+      "vs-commit": "compared with the last commit",
+      "peek-before": "Line {line} · before the change",
+      "peek-added": "Line {line} · added lines",
+      "revert": "Revert this change"
+    },
+    "notes": {
+      "where": "{name} · line {line}",
+      "placeholder": "What should change on this line?",
+      "add": "Add note",
+      "count": "{n} note | {n} notes",
+      "send": "Send to pane",
+      "send-title": "Send to which pane",
+      "loading": "Loading…",
+      "awaiting-hint": "This pane is waiting for your answer",
+      "status-idle": "idle",
+      "status-running": "working",
+      "status-awaiting": "waiting for you",
+      "status-starting": "starting",
+      "dock": "AI in this window",
+      "new-pane": "Another pane (an idle one or a new one)",
+      "no-targets": "No pane to send to right now.",
+      "send-hint": "The file path, line number and that line are attached.",
+      "remove": "Remove note",
+      "prompt-lead": "Please change the code as these notes ask:",
+      "prompt-where": "{path} line {line}",
+      "too-long": "Too many notes to send at once. Remove a few first.",
+      "sent": "Sent {n} note | Sent {n} notes",
+      "fail-busy": "That pane is still busy. Try again in a moment.",
+      "fail-gone": "That pane isn't there anymore. Pick another one.",
+      "fail-no-window": "Open this project's main window first.",
+      "fail": "The notes weren't sent. Try again."
+    },
+    "empty": {
+      "title": "Open a file to start editing",
+      "subtitle": "Pick one on the left, or use one of these",
+      "quick-open": "Quick open a file",
+      "find-in-files": "Search the whole project",
+      "problems": "Problems",
+      "recent": "Recently closed"
+    },
+    "filter": {
+      "placeholder": "Filter files",
+      "clear": "Clear filter",
+      "count": "{n} matching file · Esc to clear | {n} matching files · Esc to clear",
+      "count-more": "Over {n} matching file, type more to narrow it · Esc to clear | Over {n} matching files, type more to narrow it · Esc to clear",
+      "none": "No matching files"
+    }
   }
 }

@@ -9,5 +9,55 @@
     "pluginViews": {
       "unavailable": "Cette vue est fournie par un plugin Navide et n’a pas pu être ouverte."
     }
+  },
+  "miniIde": {
+    "changes": {
+      "vs-commit": "par rapport au dernier commit",
+      "peek-before": "Ligne {line} · avant la modification",
+      "peek-added": "Ligne {line} · lignes ajoutées",
+      "revert": "Annuler cette modification"
+    },
+    "notes": {
+      "where": "{name} · ligne {line}",
+      "placeholder": "Que faut-il changer sur cette ligne ?",
+      "add": "Ajouter la remarque",
+      "count": "{n} remarque | {n} remarques",
+      "send": "Envoyer à un pane",
+      "send-title": "Envoyer à quel pane",
+      "loading": "Chargement…",
+      "awaiting-hint": "Ce pane attend votre réponse",
+      "status-idle": "libre",
+      "status-running": "au travail",
+      "status-awaiting": "vous attend",
+      "status-starting": "démarrage",
+      "dock": "IA de cette fenêtre",
+      "new-pane": "Un autre pane (libre ou nouveau)",
+      "no-targets": "Aucun pane disponible pour l’instant.",
+      "send-hint": "Le chemin du fichier, le numéro de ligne et la ligne elle-même sont joints.",
+      "remove": "Retirer la remarque",
+      "prompt-lead": "Modifiez le code comme le demandent ces remarques :",
+      "prompt-where": "{path} ligne {line}",
+      "too-long": "Trop de remarques pour un seul envoi. Retirez-en quelques-unes.",
+      "sent": "{n} remarque envoyée | {n} remarques envoyées",
+      "fail-busy": "Ce pane est encore occupé. Réessayez dans un instant.",
+      "fail-gone": "Ce pane n’existe plus. Choisissez-en un autre.",
+      "fail-no-window": "Ouvrez d’abord la fenêtre principale de ce projet.",
+      "fail": "Les remarques n’ont pas été envoyées. Réessayez."
+    },
+    "empty": {
+      "title": "Ouvrez un fichier pour commencer",
+      "subtitle": "Choisissez-en un à gauche, ou utilisez l’un de ces moyens",
+      "quick-open": "Ouvrir rapidement un fichier",
+      "find-in-files": "Rechercher dans tout le projet",
+      "problems": "Problèmes",
+      "recent": "Fermés récemment"
+    },
+    "filter": {
+      "placeholder": "Filtrer les fichiers",
+      "clear": "Effacer le filtre",
+      "count": "{n} fichier correspond · Échap pour effacer | {n} fichiers correspondent · Échap pour effacer",
+      "count-more": "Plus de {n} fichier correspond, tapez davantage pour affiner · Échap pour effacer | Plus de {n} fichiers correspondent, tapez davantage pour affiner · Échap pour effacer",
+      "none": "Aucun fichier ne correspond"
+    }
   }
 }

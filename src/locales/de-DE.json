@@ -9,5 +9,55 @@
     "pluginViews": {
       "unavailable": "Diese Ansicht stammt von einem Navide-Plug-in und konnte nicht geöffnet werden."
     }
+  },
+  "miniIde": {
+    "changes": {
+      "vs-commit": "im Vergleich zum letzten Commit",
+      "peek-before": "Zeile {line} · vor der Änderung",
+      "peek-added": "Zeile {line} · hinzugefügte Zeilen",
+      "revert": "Diese Änderung zurücknehmen"
+    },
+    "notes": {
+      "where": "{name} · Zeile {line}",
+      "placeholder": "Was soll sich in dieser Zeile ändern?",
+      "add": "Notiz hinzufügen",
+      "count": "{n} Notiz | {n} Notizen",
+      "send": "An Bereich senden",
+      "send-title": "An welchen Bereich senden",
+      "loading": "Wird geladen…",
+      "awaiting-hint": "Dieser Bereich wartet auf deine Antwort",
+      "status-idle": "bereit",
+      "status-running": "arbeitet",
+      "status-awaiting": "wartet auf dich",
+      "status-starting": "startet",
+      "dock": "KI in diesem Fenster",
+      "new-pane": "Anderer Bereich (ein freier oder ein neuer)",
+      "no-targets": "Gerade gibt es keinen Bereich zum Senden.",
+      "send-hint": "Dateipfad, Zeilennummer und die Zeile selbst werden mitgeschickt.",
+      "remove": "Notiz entfernen",
+      "prompt-lead": "Bitte ändere den Code so, wie es diese Notizen beschreiben:",
+      "prompt-where": "{path} Zeile {line}",
+      "too-long": "Zu viele Notizen für eine Nachricht. Entferne zuerst ein paar.",
+      "sent": "{n} Notiz gesendet | {n} Notizen gesendet",
+      "fail-busy": "Dieser Bereich ist noch beschäftigt. Versuche es gleich noch einmal.",
+      "fail-gone": "Diesen Bereich gibt es nicht mehr. Wähle einen anderen.",
+      "fail-no-window": "Öffne zuerst das Hauptfenster dieses Projekts.",
+      "fail": "Die Notizen wurden nicht gesendet. Versuche es noch einmal."
+    },
+    "empty": {
+      "title": "Öffne eine Datei, um mit dem Bearbeiten zu beginnen",
+      "subtitle": "Wähle links eine aus oder nutze einen dieser Wege",
+      "quick-open": "Datei schnell öffnen",
+      "find-in-files": "Ganzes Projekt durchsuchen",
+      "problems": "Probleme",
+      "recent": "Zuletzt geschlossen"
+    },
+    "filter": {
+      "placeholder": "Dateien filtern",
+      "clear": "Filter löschen",
+      "count": "{n} passende Datei · Esc zum Löschen | {n} passende Dateien · Esc zum Löschen",
+      "count-more": "Über {n} passende Datei, tippe mehr, um einzugrenzen · Esc zum Löschen | Über {n} passende Dateien, tippe mehr, um einzugrenzen · Esc zum Löschen",
+      "none": "Keine passenden Dateien"
+    }
   }
 }

@@ -9,5 +9,55 @@
     "pluginViews": {
       "unavailable": "このビューは Navide プラグインが提供しており、開けませんでした。"
     }
+  },
+  "miniIde": {
+    "changes": {
+      "vs-commit": "前回のコミットとの比較",
+      "peek-before": "{line} 行目 · 変更前",
+      "peek-added": "{line} 行目 · 追加された内容",
+      "revert": "この変更を元に戻す"
+    },
+    "notes": {
+      "where": "{name} · {line} 行目",
+      "placeholder": "この行をどう変えますか？",
+      "add": "メモを追加",
+      "count": "メモ {n} 件",
+      "send": "ペインに送る",
+      "send-title": "送り先のペイン",
+      "loading": "読み込み中…",
+      "awaiting-hint": "このペインはあなたの回答を待っています",
+      "status-idle": "待機中",
+      "status-running": "作業中",
+      "status-awaiting": "回答待ち",
+      "status-starting": "起動中",
+      "dock": "このウィンドウの AI",
+      "new-pane": "ほかのペイン（空いているものか新しいもの）",
+      "no-targets": "いま送れるペインがありません。",
+      "send-hint": "ファイルのパス、行番号、その行の内容を添えて送ります。",
+      "remove": "メモを削除",
+      "prompt-lead": "次のメモのとおりにコードを変更してください：",
+      "prompt-where": "{path} の {line} 行目",
+      "too-long": "メモが多すぎて一度に送れません。いくつか削除してください。",
+      "sent": "メモを {n} 件送りました",
+      "fail-busy": "そのペインはまだ作業中です。少し待ってから送ってください。",
+      "fail-gone": "そのペインが見つかりません。別のペインを選んでください。",
+      "fail-no-window": "先にこのプロジェクトのメインウィンドウを開いてください。",
+      "fail": "メモを送れませんでした。もう一度お試しください。"
+    },
+    "empty": {
+      "title": "ファイルを開いて編集を始めましょう",
+      "subtitle": "左から選ぶか、次の方法で開けます",
+      "quick-open": "ファイルをすばやく開く",
+      "find-in-files": "プロジェクト全体を検索",
+      "problems": "問題の一覧",
+      "recent": "最近閉じたファイル"
+    },
+    "filter": {
+      "placeholder": "ファイルを絞り込む",
+      "clear": "絞り込みを解除",
+      "count": "{n} 件のファイルが一致 · Esc で解除",
+      "count-more": "{n} 件を超えるファイルが一致、文字を足すと絞り込めます · Esc で解除",
+      "none": "一致するファイルはありません"
+    }
   }
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, reactive, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { createPluginCapabilityClient } from '@navide/plugin-sdk'
 import { useBackend, viewRuntime } from './composables/useBackend'
 import { createMiniIdeEditorPort } from './composables/editorPort'
 import { createMiniIdeSettingsPort, createMiniIdeKeybindingsPort } from './composables/surfacePorts'
@@ -21,11 +22,18 @@ import AiCliDock from './components/MiniIdeAiDock.vue'
 import { aiTerminalPaneId, bracketedPaste, truncateText } from './lib/aiContext'
 import { splitEditorTarget } from './lib/editorTargetPath'
 import ProblemsPane from './components/ProblemsPane.vue'
+import ChangePeek from './components/ChangePeek.vue'
+import NoteComposer from './components/NoteComposer.vue'
+import LineNotesBar, { type NoteTarget } from './components/LineNotesBar.vue'
+import { createEditorExtras } from './editor/editorExtras'
+import type { LineHunk } from './lib/lineDiff'
+import { buildNotesPrompt, type LineNote } from './lib/lineNotes'
+import { dispatchNotes } from './composables/paneTargets'
 import PlanFileView from './editor/PlanFileView.vue'
 import FilePreviewPane from './editor/FilePreviewPane.vue'
 import { previewKind, isMarkdownFile } from './editor/previewTypes'
 import { rebindTabs } from './editor/tabRebind'
-import { initKeybindingsPort, useKeybindings, registerCommand, setContext, executeCommand } from '@navide/plugin-ui/shared'
+import { initKeybindingsPort, useKeybindings, registerCommand, setContext, executeCommand, buildRows, getUserRules, formatKeySpec } from '@navide/plugin-ui/shared'
 import { useTheme, BUILTIN_THEMES, i18n, vTruncate } from '@navide/plugin-ui/foundation'
 import { initSettingsBackend, settingsGet, settingsSet, onSettingsChanged } from '@navide/plugin-ui/shared'
 import { useNotify } from '@navide/plugin-ui/foundation'
@@ -530,7 +538,7 @@ function onEntryRenamed(p: { oldRel: string; newRel: string }): void {
   }
 }
 
-const closedHistory: Array<{ relPath: string; wsPath?: string; name: string }> = []
+const closedHistory = reactive<Array<{ relPath: string; wsPath?: string; name: string }>>([])
 
 async function closeFile(key: string): Promise<void> {
   const f = findTab(key)
@@ -651,8 +659,17 @@ async function ctxRevealInFinder(key: string): Promise<void> {
 // ── EditorPane ref tracking (for command delegation) ─────────────────────────
 const editorPaneRefs = new Map<string, InstanceType<typeof EditorPane>>()
 function setEditorRef(key: string, el: unknown): void {
-  if (el) editorPaneRefs.set(key, el as InstanceType<typeof EditorPane>)
-  else editorPaneRefs.delete(key)
+  if (el) {
+    editorPaneRefs.set(key, el as InstanceType<typeof EditorPane>)
+    const tab = findTab(key)
+    const root = (el as { $el?: unknown }).$el
+    if (tab?.kind === 'file' && root instanceof HTMLElement) {
+      editorExtras.register({ key, relPath: tab.relPath, name: tab.name }, root)
+    }
+  } else {
+    editorPaneRefs.delete(key)
+    editorExtras.unregister(key)
+  }
 }
 
 // Plan/markdown surfaces keep their own observable write state, so they take
@@ -680,6 +697,143 @@ function activeEditor(): InstanceType<typeof EditorPane> | undefined {
 }
 
 const activeFile = computed(() => findTab(activeKey.value))
+
+// ── Changed lines and line notes (editor gutter) ─────────────────────────────
+// The committed text is the only Git read here (see tests/independence.test.ts);
+// the method is newer than the pinned contracts package, and the Host checks
+// each call against its own catalog.
+const capabilityClient = createPluginCapabilityClient()
+const invokeAny = capabilityClient.capabilities.invoke as unknown as (method: string, params: Record<string, unknown>) => Promise<unknown>
+const changeStats = ref(new Map<string, { added: number; removed: number }>())
+const changePeek = ref<{ key: string; hunk: LineHunk; x: number; y: number } | null>(null)
+const noteComposer = ref<{ key: string; path: string; name: string; line: number; lineText: string; x: number; y: number } | null>(null)
+const lineNotes = ref<Array<LineNote & { key: string }>>([])
+const sendingNotes = ref(false)
+let noteSeq = 0
+
+function fileTab(key: string): OpenFile | undefined {
+  const tab = findTab(key)
+  return tab?.kind === 'file' ? tab : undefined
+}
+
+const editorExtras = createEditorExtras({
+  async loadBase(file) {
+    const tab = fileTab(file.key)
+    // A file opened from outside the workspace has no commit to compare with here.
+    if (!tab || tab.wsPath) return null
+    const result = await invokeAny('shell.gitShowFile', { filepath: `./${file.relPath}`, rev: 'HEAD' })
+      .catch(() => null) as { ok?: boolean; content?: string; error?: string } | null
+    if (result?.ok) return result.content ?? ''
+    // Git knows the folder but not the file yet: every line is new.
+    return /exists on disk, but not in/.test(result?.error ?? '') ? '' : null
+  },
+  onStats(key, stats) {
+    const next = new Map(changeStats.value)
+    if (stats && (stats.added || stats.removed)) next.set(key, stats)
+    else next.delete(key)
+    changeStats.value = next
+  },
+  onPeek(request) { changePeek.value = request },
+  onCompose({ key, line, lineText, x, y }) {
+    const tab = fileTab(key)
+    if (tab) noteComposer.value = { key, path: tab.relPath, name: tab.name, line, lineText, x, y }
+  },
+  noteLines(key) {
+    return lineNotes.value.filter((note) => note.key === key).map((note) => ({ id: note.id, line: note.line }))
+  },
+})
+const activeChanges = computed(() => changeStats.value.get(activeKey.value) ?? null)
+
+let baseRefreshTimer: ReturnType<typeof setTimeout> | undefined
+const offBaseRefresh = backend.on('workspace.changed', () => {
+  clearTimeout(baseRefreshTimer)
+  baseRefreshTimer = setTimeout(() => editorExtras.refreshBases(), 1000)
+})
+
+function revertChange(): void {
+  const peek = changePeek.value
+  changePeek.value = null
+  if (peek) editorExtras.revert(peek.key, peek.hunk)
+}
+
+function addLineNote(text: string): void {
+  const draft = noteComposer.value
+  noteComposer.value = null
+  if (!draft) return
+  lineNotes.value = [...lineNotes.value, {
+    id: `note-${++noteSeq}`, key: draft.key, path: draft.path, line: draft.line, lineText: draft.lineText, text,
+  }]
+  editorExtras.renderNotes()
+}
+function removeLineNote(id: string): void {
+  lineNotes.value = lineNotes.value.filter((note) => note.id !== id)
+  editorExtras.renderNotes()
+}
+function openLineNote(note: LineNote): void {
+  openFile({ filepath: note.path, line: note.line })
+}
+const dockReady = computed(() => cliDockRef.value?.terminal?.status === 'running')
+
+const NOTE_FAILURES: Record<string, string> = {
+  'pane-busy': 'miniIde.notes.fail-busy',
+  'pane-not-found': 'miniIde.notes.fail-gone',
+  'no-window': 'miniIde.notes.fail-no-window',
+}
+async function sendLineNotes(target: NoteTarget): Promise<void> {
+  const notes = lineNotes.value.map((note) => ({ ...note, line: editorExtras.noteLine(note.key, note.id) ?? note.line }))
+  const prompt = buildNotesPrompt(notes, {
+    lead: i18n.global.t('miniIde.notes.prompt-lead'),
+    where: (path, line) => i18n.global.t('miniIde.notes.prompt-where', { path, line }),
+  })
+  if (!prompt) { toast(i18n.global.t('miniIde.notes.too-long')); return }
+  const sent = (): void => {
+    toast(i18n.global.t('miniIde.notes.sent', { n: notes.length }, notes.length))
+    lineNotes.value = []
+    editorExtras.renderNotes()
+  }
+  if (target.kind === 'dock') {
+    pasteToCli(prompt)
+    sent()
+    return
+  }
+  sendingNotes.value = true
+  try {
+    const outcome = await dispatchNotes(prompt, target.agentKey, target.kind === 'pane' ? target.paneId : undefined)
+    if (outcome.ok) sent()
+    else if (outcome.reason !== 'USER_CANCELLED') toast(i18n.global.t(NOTE_FAILURES[outcome.reason] ?? 'miniIde.notes.fail'))
+  } finally {
+    sendingNotes.value = false
+  }
+}
+
+// ── Empty editor area: ways in ───────────────────────────────────────────────
+const EMPTY_ENTRIES = [
+  { command: 'workbench.action.quickOpen', label: 'miniIde.empty.quick-open' },
+  { command: 'workbench.action.findInFiles', label: 'miniIde.empty.find-in-files' },
+  { command: 'workbench.action.problems.focus', label: 'miniIde.empty.problems' },
+] as const
+function commandKeys(command: string): string {
+  const spec = buildRows(getUserRules()).find((row) => row.command === command && row.keys.length)?.keys[0]?.key
+  return spec ? formatKeySpec(spec) : ''
+}
+const emptyEntries = computed(() => EMPTY_ENTRIES.map((entry) => ({ ...entry, keys: commandKeys(entry.command) })))
+const recentClosed = computed(() => {
+  const open = new Set(openFiles.value.map((tab) => tabKey(tab)))
+  const seen = new Set<string>()
+  const out: Array<{ relPath: string; wsPath?: string; name: string; dir: string }> = []
+  for (let i = closedHistory.length - 1; i >= 0 && out.length < 5; i--) {
+    const entry = closedHistory[i]
+    const key = tabKeyOf(entry.wsPath, entry.relPath)
+    if (open.has(key) || seen.has(key)) continue
+    seen.add(key)
+    const dir = entry.relPath.includes('/') ? entry.relPath.slice(0, entry.relPath.lastIndexOf('/') + 1) : ''
+    out.push({ ...entry, dir })
+  }
+  return out
+})
+function reopenRecent(entry: { relPath: string; wsPath?: string; name: string }): void {
+  openFile({ filepath: entry.relPath, wsPath: entry.wsPath, name: entry.name })
+}
 
 function splitEditor(): void {
   const current = activeFile.value
@@ -2561,6 +2715,9 @@ onMounted(() => {
 onUnmounted(() => {
   offThemeSettingsChange?.()
   offThemeSettingsChange = null
+  offBaseRefresh()
+  clearTimeout(baseRefreshTimer)
+  editorExtras.dispose()
   void disposeViewReceiver()
   window.removeEventListener('keydown', onAppKeydown)
   window.removeEventListener('keydown', onBcCaptureKeydown, { capture: true })
@@ -2712,10 +2869,23 @@ if (workspacePath && initialRel) openFile({ ...resolveOpenTarget(initialRel, ini
             @contextmenu.prevent="openTabCtxMenu($event, tabKey(f))"
           >
             <span class="ide-tab-name">{{ f.name }}</span>
+            <span v-if="changeStats.get(tabKey(f))" class="ide-tab-chg" :title="$t('miniIde.changes.vs-commit')">
+              <span class="ide-chg-add">+{{ changeStats.get(tabKey(f))!.added }}</span>
+              <span class="ide-chg-del">−{{ changeStats.get(tabKey(f))!.removed }}</span>
+            </span>
             <span v-if="f.dirty" class="ide-tab-dirty" :title="$t('label.unsaved')">●</span>
             <button class="ide-tab-close" :disabled="f.kind === 'provider' && f.closing" :title="$t('action.close')" @click.stop="closeFile(tabKey(f))">✕</button>
           </div>
         </div>
+        <LineNotesBar
+          v-if="lineNotes.length"
+          :notes="lineNotes"
+          :dock-ready="dockReady"
+          :sending="sendingNotes"
+          @send="sendLineNotes"
+          @remove="removeLineNote"
+          @open-note="openLineNote"
+        />
         <div v-if="activeFile?.kind === 'file'" class="ide-tab-actions">
           <button
             v-if="activeFile && isPlanFile(activeFile.relPath)"
@@ -2746,6 +2916,11 @@ if (workspacePath && initialRel) openFile({ ...resolveOpenTarget(initialRel, ini
             @click.stop="openBcDropdown(i, $event)"
           >{{ seg }}</span>
         </template>
+        <span v-if="activeChanges" class="ide-bc-changes" data-testid="editor-change-count">
+          <span class="ide-chg-add">+{{ activeChanges.added }}</span>
+          <span class="ide-chg-del">−{{ activeChanges.removed }}</span>
+          <span class="ide-bc-changes-label">{{ $t('miniIde.changes.vs-commit') }}</span>
+        </span>
       </div>
 
       <div class="ide-editors">
@@ -2805,8 +2980,35 @@ if (workspacePath && initialRel) openFile({ ...resolveOpenTarget(initialRel, ini
             @ask-with-ai="askSelectionWithAi(f, $event)"
           />
         </template>
-        <div v-if="!openFiles.length" class="ide-empty">
-          {{ $t('editorWindow.app.empty-hint') }}
+        <div v-if="!openFiles.length" class="ide-empty" data-testid="editor-empty">
+          <div class="ide-empty-card">
+            <div class="ide-empty-icon">{ }</div>
+            <div class="ide-empty-title">{{ $t('miniIde.empty.title') }}</div>
+            <div class="ide-empty-sub">{{ $t('miniIde.empty.subtitle') }}</div>
+            <div class="ide-empty-rows">
+              <button
+                v-for="entry in emptyEntries"
+                :key="entry.command"
+                class="ide-empty-row"
+                @click="executeCommand(entry.command)"
+              >
+                <span v-truncate>{{ $t(entry.label) }}</span>
+                <kbd v-if="entry.keys" class="ide-empty-kbd">{{ entry.keys }}</kbd>
+              </button>
+              <template v-if="recentClosed.length">
+                <div class="ide-empty-head">{{ $t('miniIde.empty.recent') }}</div>
+                <button
+                  v-for="entry in recentClosed"
+                  :key="(entry.wsPath ?? '') + ':' + entry.relPath"
+                  class="ide-empty-row"
+                  @click="reopenRecent(entry)"
+                >
+                  <span v-truncate>{{ entry.name }}</span>
+                  <span v-if="entry.dir" class="ide-empty-dir" v-truncate>{{ entry.dir }}</span>
+                </button>
+              </template>
+            </div>
+          </div>
         </div>
       </div>
       </div><!-- end ide-main primary -->
@@ -2865,6 +3067,23 @@ if (workspacePath && initialRel) openFile({ ...resolveOpenTarget(initialRel, ini
     />
     </div><!-- end ide-body -->
   </div>
+  <ChangePeek
+    v-if="changePeek"
+    :hunk="changePeek.hunk"
+    :x="changePeek.x"
+    :y="changePeek.y"
+    @revert="revertChange"
+    @close="changePeek = null"
+  />
+  <NoteComposer
+    v-if="noteComposer"
+    :name="noteComposer.name"
+    :line="noteComposer.line"
+    :x="noteComposer.x"
+    :y="noteComposer.y"
+    @add="addLineNote"
+    @close="noteComposer = null"
+  />
   <!-- Color Theme Picker -->
   <div v-if="themeOpen" class="ide-palette-overlay" @mousedown.self="closeThemePicker(true)">
     <div class="ide-palette">
@@ -3359,6 +3578,19 @@ if (workspacePath && initialRel) openFile({ ...resolveOpenTarget(initialRel, ini
   border-top-color: var(--accent-emphasis);
 }
 .ide-tab-dirty { color: var(--attention-fg); font-size: var(--font-3xs); }
+.ide-tab-chg { display: inline-flex; gap: 3px; font: 11px ui-monospace, Menlo, Consolas, monospace; }
+.ide-chg-add { color: var(--success-fg); }
+.ide-chg-del { color: var(--danger-fg); }
+.ide-bc-changes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding-left: 12px;
+  flex-shrink: 0;
+  font: 11px ui-monospace, Menlo, Consolas, monospace;
+}
+.ide-bc-changes-label { font-family: var(--font-ui, inherit); color: var(--text-muted); }
 .ide-tab-diff-badge {
   font-size: 9px;
   font-weight: 700;
@@ -3496,6 +3728,53 @@ if (workspacePath && initialRel) openFile({ ...resolveOpenTarget(initialRel, ini
   color: var(--text-muted);
   font-size: var(--font-sm);
 }
+.ide-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(360px, 90%);
+}
+.ide-empty-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--bg-overlay);
+  color: var(--text-muted);
+  font: 600 20px ui-monospace, Menlo, Consolas, monospace;
+}
+.ide-empty-title { font-size: var(--font-md, 15px); font-weight: 600; color: var(--text-bright, var(--text-primary)); }
+.ide-empty-sub { margin-bottom: 10px; }
+.ide-empty-rows { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.ide-empty-head { padding: 12px 10px 4px; font-size: var(--font-xs); color: var(--text-muted); }
+.ide-empty-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  text-align: left;
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ide-empty-row:hover { background: var(--bg-subtle); }
+.ide-empty-kbd {
+  margin-left: auto;
+  padding: 1px 6px;
+  font: 11px ui-monospace, Menlo, Consolas, monospace;
+  color: var(--text-muted);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+}
+.ide-empty-dir { min-width: 0; font-size: var(--font-xs); color: var(--text-muted); }
 
 /* ── Command Palette ─────────────────────────────────────────────────────── */
 .ide-palette-overlay {

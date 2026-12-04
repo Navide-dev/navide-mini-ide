@@ -15,6 +15,10 @@ const localesIn = (dir: string): string[] =>
 
 // Keys that are meant to be plurals (called with a count).
 const PLURAL_KEYS = [
+  'miniIde.notes.count',
+  'miniIde.notes.sent',
+  'miniIde.filter.count',
+  'miniIde.filter.count-more',
   'plans.share.days',
   'settings.credentials.banner-high',
   'settings.cliAgents.chip.accounts',

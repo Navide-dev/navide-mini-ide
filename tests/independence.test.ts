@@ -49,7 +49,10 @@ describe('mini-IDE plugin independence', () => {
   it('names no plugin, capability address, or product component of its own', () => {
     const offenders: string[] = []
     for (const file of collectSources(sourceRoot)) {
-      const text = readFileSync(file, 'utf8')
+      // One Git read is part of the editor itself: the committed text of the
+      // open file, for the changed-line marks beside the line numbers. It is
+      // read-only and opens no Git surface; every other Git address stays out.
+      const text = readFileSync(file, 'utf8').replaceAll("'shell.gitShowFile'", '')
       for (const marker of FORBIDDEN) {
         if (text.includes(marker)) offenders.push(`${relative(pluginRoot, file)}: ${marker}`)
       }

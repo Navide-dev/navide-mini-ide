@@ -9,5 +9,55 @@
     "pluginViews": {
       "unavailable": "Esta visualização é fornecida por um plug-in do Navide e não pôde ser aberta."
     }
+  },
+  "miniIde": {
+    "changes": {
+      "vs-commit": "comparado ao último commit",
+      "peek-before": "Linha {line} · antes da alteração",
+      "peek-added": "Linha {line} · linhas adicionadas",
+      "revert": "Desfazer esta alteração"
+    },
+    "notes": {
+      "where": "{name} · linha {line}",
+      "placeholder": "O que deve mudar nesta linha?",
+      "add": "Adicionar nota",
+      "count": "{n} nota | {n} notas",
+      "send": "Enviar para um pane",
+      "send-title": "Enviar para qual pane",
+      "loading": "Carregando…",
+      "awaiting-hint": "Este pane está esperando sua resposta",
+      "status-idle": "livre",
+      "status-running": "trabalhando",
+      "status-awaiting": "esperando você",
+      "status-starting": "iniciando",
+      "dock": "IA desta janela",
+      "new-pane": "Outro pane (um livre ou um novo)",
+      "no-targets": "Nenhum pane disponível para envio agora.",
+      "send-hint": "O caminho do arquivo, o número da linha e a própria linha vão junto.",
+      "remove": "Remover nota",
+      "prompt-lead": "Altere o código como estas notas pedem:",
+      "prompt-where": "{path} linha {line}",
+      "too-long": "Notas demais para enviar de uma vez. Remova algumas antes.",
+      "sent": "{n} nota enviada | {n} notas enviadas",
+      "fail-busy": "Esse pane ainda está ocupado. Tente de novo em instantes.",
+      "fail-gone": "Esse pane não existe mais. Escolha outro.",
+      "fail-no-window": "Abra primeiro a janela principal deste projeto.",
+      "fail": "As notas não foram enviadas. Tente de novo."
+    },
+    "empty": {
+      "title": "Abra um arquivo para começar a editar",
+      "subtitle": "Escolha um à esquerda ou use uma destas opções",
+      "quick-open": "Abrir arquivo rapidamente",
+      "find-in-files": "Pesquisar no projeto todo",
+      "problems": "Problemas",
+      "recent": "Fechados recentemente"
+    },
+    "filter": {
+      "placeholder": "Filtrar arquivos",
+      "clear": "Limpar filtro",
+      "count": "{n} arquivo corresponde · Esc para limpar | {n} arquivos correspondem · Esc para limpar",
+      "count-more": "Mais de {n} arquivo corresponde, digite mais para restringir · Esc para limpar | Mais de {n} arquivos correspondem, digite mais para restringir · Esc para limpar",
+      "none": "Nenhum arquivo corresponde"
+    }
   }
 }

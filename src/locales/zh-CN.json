@@ -9,5 +9,55 @@
     "pluginViews": {
       "unavailable": "此查看由 Navide 插件提供，目前无法打开。"
     }
+  },
+  "miniIde": {
+    "changes": {
+      "vs-commit": "与上次提交相比",
+      "peek-before": "第 {line} 行 · 改动前",
+      "peek-added": "第 {line} 行 · 新增的内容",
+      "revert": "还原这段"
+    },
+    "notes": {
+      "where": "{name} · 第 {line} 行",
+      "placeholder": "这一行要怎么改？",
+      "add": "添加备注",
+      "count": "{n} 条备注",
+      "send": "发送给分格",
+      "send-title": "发送给哪个分格",
+      "loading": "加载中…",
+      "awaiting-hint": "这个分格正在等你回答",
+      "status-idle": "空闲",
+      "status-running": "工作中",
+      "status-awaiting": "等你回答",
+      "status-starting": "启动中",
+      "dock": "这个窗口的 AI",
+      "new-pane": "其他分格（空闲的或新开的）",
+      "no-targets": "目前没有可以发送的分格。",
+      "send-hint": "会附上文件路径、行号和那一行的内容。",
+      "remove": "移除备注",
+      "prompt-lead": "请按照下面的备注修改代码：",
+      "prompt-where": "{path} 第 {line} 行",
+      "too-long": "备注太多，一次发不完，请先删掉几条。",
+      "sent": "已发送 {n} 条备注",
+      "fail-busy": "那个分格还在忙，请稍后再发。",
+      "fail-gone": "找不到那个分格，请重新选一个。",
+      "fail-no-window": "请先打开这个项目的主窗口。",
+      "fail": "备注没有发送，请再试一次。"
+    },
+    "empty": {
+      "title": "打开一个文件开始编辑",
+      "subtitle": "从左侧点选，或使用下面的方式",
+      "quick-open": "快速打开文件",
+      "find-in-files": "全项目搜索",
+      "problems": "问题列表",
+      "recent": "最近关闭"
+    },
+    "filter": {
+      "placeholder": "筛选文件",
+      "clear": "清除筛选",
+      "count": "{n} 个文件符合 · Esc 清除",
+      "count-more": "超过 {n} 个文件符合，多输入几个字可以缩小范围 · Esc 清除",
+      "none": "没有符合的文件"
+    }
   }
 }

@@ -10,6 +10,8 @@ import { i18n, useNotify, vTruncate } from '@navide/plugin-ui/foundation'
 
 import { usePreview } from '../preview/usePreview'
 import { placeSubmenu } from '../lib/submenuPlacement'
+import { buildFilterRows, type FilterRow } from '../lib/explorerFilter'
+import { retryWhileBusy } from '../lib/workspaceFiles'
 
 const props = defineProps<{
   workspacePath: string
@@ -583,7 +585,85 @@ function onTreeFocus(): void {
 function focusTree(): void {
   treeEl.value?.focus()
 }
-defineExpose({ revealFile, focusTree })
+
+// ── Filter ────────────────────────────────────────────────────────────────────
+// While the filter has text the tree shows only matching files and the folders
+// above them, all open. The list comes from the workspace file query, so it
+// does not depend on which folders (or how much of a folder) the tree has
+// loaded; the tree's own expanded state is left as it was and comes back when
+// the filter is cleared.
+const FILTER_LIMIT = 1000
+const FILTER_DELAY_MS = 120
+const filterText = ref('')
+const filterInput = ref<HTMLInputElement | null>(null)
+const filterPaths = ref<string[]>([])
+const filterMore = ref(false)
+const filterBusy = ref(false)
+const filterIdx = ref(0)
+const filtering = computed(() => filterText.value.trim() !== '')
+const filterRows = computed<FilterRow[]>(() => buildFilterRows(filterPaths.value, filterText.value))
+const filterFileRows = computed(() => filterRows.value.filter((row) => !row.isDir))
+let filterSeq = 0
+let filterTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(filterText, (text) => {
+  clearTimeout(filterTimer)
+  const seq = ++filterSeq
+  const query = text.trim()
+  if (!query) { filterPaths.value = []; filterMore.value = false; filterBusy.value = false; return }
+  filterBusy.value = true
+  filterTimer = setTimeout(async () => {
+    const { res } = await retryWhileBusy(async () => {
+      const res = await props.backend.send<{ files?: Array<{ path: string }>; nextCursor?: string; error?: string }>(
+        'fs.query_files', { query, match_on: 'name', mode: 'substring', limit: FILTER_LIMIT },
+      )
+      return { res, error: res.payload?.error }
+    })
+    if (seq !== filterSeq) return
+    const files = res.ok && Array.isArray(res.payload?.files) ? res.payload.files : []
+    filterPaths.value = files.map((file) => file.path)
+    filterMore.value = !!res.payload?.nextCursor
+    filterBusy.value = false
+    filterIdx.value = 0
+  }, FILTER_DELAY_MS)
+})
+watch(() => props.workspacePath, () => { filterText.value = '' })
+
+function openFilterRow(row: FilterRow): void {
+  if (row.isDir) return
+  openInEditor({ name: row.name, rel_path: row.path, is_dir: false, is_hidden: false, is_noise: false })
+}
+
+function clearFilter(): void {
+  filterText.value = ''
+  void nextTick(() => focusTree())
+}
+
+function onFilterKeydown(e: KeyboardEvent): void {
+  const files = filterFileRows.value
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    e.stopPropagation()
+    clearFilter()
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault()
+    if (!files.length) return
+    const step = e.key === 'ArrowDown' ? 1 : -1
+    filterIdx.value = (filterIdx.value + step + files.length) % files.length
+    void nextTick(() => treeEl.value?.querySelector<HTMLElement>('.exp-row.row-focused')?.scrollIntoView({ block: 'nearest' }))
+  } else if (e.key === 'Enter') {
+    e.preventDefault()
+    const row = files[filterIdx.value]
+    if (row) openFilterRow(row)
+  }
+}
+
+function focusFilter(): void {
+  filterInput.value?.focus()
+  filterInput.value?.select()
+}
+
+defineExpose({ revealFile, focusTree, focusFilter })
 </script>
 
 <template>
@@ -615,8 +695,53 @@ defineExpose({ revealFile, focusTree })
       </div>
     </div>
 
+    <!-- Filter -->
+    <div v-if="workspacePath" class="exp-filter" @click.stop>
+      <div class="exp-filter-box">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="exp-filter-icon"><path d="M10.68 11.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04ZM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"/></svg>
+        <input
+          ref="filterInput"
+          v-model="filterText"
+          class="exp-filter-input"
+          type="text"
+          spellcheck="false"
+          :placeholder="$t('miniIde.filter.placeholder')"
+          data-testid="explorer-filter"
+          @keydown="onFilterKeydown"
+        />
+        <button v-if="filterText" class="exp-filter-clear" :title="$t('miniIde.filter.clear')" @click="clearFilter">✕</button>
+      </div>
+      <div v-if="filtering && !filterBusy" class="exp-filter-count" v-truncate data-testid="explorer-filter-count">
+        {{ filterFileRows.length
+          ? $t(filterMore ? 'miniIde.filter.count-more' : 'miniIde.filter.count', { n: filterFileRows.length }, filterFileRows.length)
+          : $t('miniIde.filter.none') }}
+      </div>
+    </div>
+
+    <!-- Filtered tree -->
+    <div v-if="filtering" ref="treeEl" class="exp-tree" data-testid="explorer-filter-tree">
+      <div
+        v-for="row in filterRows"
+        :key="row.path + (row.isDir ? '/' : '')"
+        class="exp-row"
+        :class="{ 'row-focused': !row.isDir && filterFileRows[filterIdx] === row }"
+        :style="{ paddingLeft: 6 + row.depth * 12 + 'px' }"
+        @click.stop="openFilterRow(row)"
+      >
+        <span class="exp-chevron" :class="{ open: row.isDir }">
+          <svg v-if="row.isDir" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M6 4l4 4-4 4V4Z"/></svg>
+        </span>
+        <span class="exp-glyph" :class="row.isDir ? 'is-dir' : 'is-file'">
+          <svg v-if="row.isDir" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1.75 2A1.75 1.75 0 0 0 0 3.75v8.5C0 13.216.784 14 1.75 14h12.5A1.75 1.75 0 0 0 16 12.25v-7.5A1.75 1.75 0 0 0 14.25 3H7.5L6.2 1.7A1.75 1.75 0 0 0 4.96 1H1.75Z"/></svg>
+          <svg v-else width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1A1.75 1.75 0 0 0 2 2.75v10.5c0 .966.784 1.75 1.75 1.75h8.5A1.75 1.75 0 0 0 14 13.25V5.5L9.5 1H3.75ZM9 2.5 12.5 6H9V2.5Z"/></svg>
+        </span>
+        <span class="exp-name" v-truncate><template v-if="row.match">{{ row.name.slice(0, row.match[0]) }}<mark class="exp-mark">{{ row.name.slice(row.match[0], row.match[1]) }}</mark>{{ row.name.slice(row.match[1]) }}</template><template v-else>{{ row.name }}</template></span>
+      </div>
+    </div>
+
     <!-- Tree -->
     <div
+      v-else
       ref="treeEl"
       class="exp-tree"
       :class="{ 'drop-target-root': dropTargetRel === '' }"
@@ -791,6 +916,34 @@ defineExpose({ revealFile, focusTree })
 .exp-icon-btn.on { color: var(--accent-fg); }
 
 .exp-tree { flex: 1; overflow-y: auto; min-height: 0; padding: 4px 0; }
+.exp-filter { padding: 6px 8px 2px; border-bottom: 1px solid var(--border-muted); }
+.exp-filter-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  height: 24px;
+  background: var(--bg-canvas, var(--bg-subtle));
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+}
+.exp-filter-box:focus-within { border-color: var(--accent-focus, var(--accent-fg)); }
+.exp-filter-icon { flex-shrink: 0; color: var(--text-muted); }
+.exp-filter-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  font-size: var(--font-xs, 12px);
+  color: var(--text-primary);
+  background: none;
+  border: 0;
+  outline: none;
+}
+.exp-filter-clear { padding: 0 2px; font-size: 11px; color: var(--text-muted); background: none; border: 0; cursor: pointer; }
+.exp-filter-clear:hover { color: var(--text-primary); }
+.exp-filter-count { padding: 4px 4px 2px; font-size: 11px; color: var(--text-muted); }
+.exp-mark { padding: 0; color: inherit; background: var(--attention-subtle, rgba(210, 153, 34, 0.35)); border-radius: 2px; }
 .exp-row {
   display: flex;
   align-items: center;

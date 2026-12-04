@@ -9,5 +9,55 @@
     "pluginViews": {
       "unavailable": "Khung xem này do một plugin Navide cung cấp và không mở được."
     }
+  },
+  "miniIde": {
+    "changes": {
+      "vs-commit": "so với lần commit trước",
+      "peek-before": "Dòng {line} · trước khi đổi",
+      "peek-added": "Dòng {line} · nội dung thêm vào",
+      "revert": "Hoàn tác thay đổi này"
+    },
+    "notes": {
+      "where": "{name} · dòng {line}",
+      "placeholder": "Dòng này cần sửa thế nào?",
+      "add": "Thêm ghi chú",
+      "count": "{n} ghi chú",
+      "send": "Gửi cho pane",
+      "send-title": "Gửi cho pane nào",
+      "loading": "Đang tải…",
+      "awaiting-hint": "Pane này đang chờ bạn trả lời",
+      "status-idle": "rảnh",
+      "status-running": "đang làm",
+      "status-awaiting": "chờ bạn",
+      "status-starting": "đang khởi động",
+      "dock": "AI của cửa sổ này",
+      "new-pane": "Pane khác (pane đang rảnh hoặc pane mới)",
+      "no-targets": "Hiện chưa có pane nào để gửi.",
+      "send-hint": "Sẽ kèm đường dẫn tệp, số dòng và nội dung dòng đó.",
+      "remove": "Xóa ghi chú",
+      "prompt-lead": "Hãy sửa mã theo các ghi chú dưới đây:",
+      "prompt-where": "{path} dòng {line}",
+      "too-long": "Quá nhiều ghi chú để gửi một lần. Hãy xóa bớt vài ghi chú.",
+      "sent": "Đã gửi {n} ghi chú",
+      "fail-busy": "Pane đó vẫn đang bận. Hãy gửi lại sau.",
+      "fail-gone": "Không tìm thấy pane đó. Hãy chọn pane khác.",
+      "fail-no-window": "Hãy mở cửa sổ chính của dự án này trước.",
+      "fail": "Chưa gửi được ghi chú. Hãy thử lại."
+    },
+    "empty": {
+      "title": "Mở một tệp để bắt đầu chỉnh sửa",
+      "subtitle": "Chọn ở bên trái, hoặc dùng một trong các cách sau",
+      "quick-open": "Mở nhanh tệp",
+      "find-in-files": "Tìm trong toàn dự án",
+      "problems": "Danh sách vấn đề",
+      "recent": "Đã đóng gần đây"
+    },
+    "filter": {
+      "placeholder": "Lọc tệp",
+      "clear": "Xóa bộ lọc",
+      "count": "{n} tệp khớp · Esc để xóa",
+      "count-more": "Hơn {n} tệp khớp, gõ thêm để thu hẹp · Esc để xóa",
+      "none": "Không có tệp nào khớp"
+    }
   }
 }

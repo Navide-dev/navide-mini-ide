@@ -9,5 +9,55 @@
     "pluginViews": {
       "unavailable": "이 보기는 Navide 플러그인이 제공하며 열지 못했어요."
     }
+  },
+  "miniIde": {
+    "changes": {
+      "vs-commit": "마지막 커밋과 비교",
+      "peek-before": "{line}번째 줄 · 변경 전",
+      "peek-added": "{line}번째 줄 · 추가된 내용",
+      "revert": "이 변경 되돌리기"
+    },
+    "notes": {
+      "where": "{name} · {line}번째 줄",
+      "placeholder": "이 줄을 어떻게 바꿀까요?",
+      "add": "메모 추가",
+      "count": "메모 {n}개",
+      "send": "pane에 보내기",
+      "send-title": "보낼 pane",
+      "loading": "불러오는 중…",
+      "awaiting-hint": "이 pane은 답을 기다리고 있어요",
+      "status-idle": "대기 중",
+      "status-running": "작업 중",
+      "status-awaiting": "답변 대기",
+      "status-starting": "시작 중",
+      "dock": "이 창의 AI",
+      "new-pane": "다른 pane (대기 중인 pane 또는 새 pane)",
+      "no-targets": "지금 보낼 수 있는 pane이 없어요.",
+      "send-hint": "파일 경로, 줄 번호, 그 줄의 내용을 함께 보내요.",
+      "remove": "메모 삭제",
+      "prompt-lead": "다음 메모대로 코드를 바꿔 주세요:",
+      "prompt-where": "{path} {line}번째 줄",
+      "too-long": "메모가 너무 많아 한 번에 보낼 수 없어요. 몇 개를 먼저 지워 주세요.",
+      "sent": "메모 {n}개를 보냈어요",
+      "fail-busy": "그 pane은 아직 작업 중이에요. 잠시 후 다시 보내 주세요.",
+      "fail-gone": "그 pane을 찾을 수 없어요. 다른 pane을 골라 주세요.",
+      "fail-no-window": "먼저 이 프로젝트의 메인 창을 열어 주세요.",
+      "fail": "메모를 보내지 못했어요. 다시 시도해 주세요."
+    },
+    "empty": {
+      "title": "파일을 열어 편집을 시작하세요",
+      "subtitle": "왼쪽에서 고르거나 아래 방법을 쓰세요",
+      "quick-open": "파일 빠르게 열기",
+      "find-in-files": "프로젝트 전체 검색",
+      "problems": "문제 목록",
+      "recent": "최근에 닫은 파일"
+    },
+    "filter": {
+      "placeholder": "파일 필터",
+      "clear": "필터 지우기",
+      "count": "일치하는 파일 {n}개 · Esc로 지우기",
+      "count-more": "일치하는 파일이 {n}개 넘어요. 글자를 더 입력해 좁혀 보세요 · Esc로 지우기",
+      "none": "일치하는 파일이 없어요"
+    }
   }
 }

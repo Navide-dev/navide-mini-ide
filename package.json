@@ -2,7 +2,7 @@
   "name": "@navide/navide-mini-ide",
   "private": true,
   "type": "module",
-  "version": "1.0.11",
+  "version": "1.1.0",
   "scripts": {
     "build": "vite build",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",

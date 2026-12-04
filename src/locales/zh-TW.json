@@ -9,5 +9,55 @@
     "pluginViews": {
       "unavailable": "此檢視由 Navide 外掛提供，目前無法開啟。"
     }
+  },
+  "miniIde": {
+    "changes": {
+      "vs-commit": "與上次提交相比",
+      "peek-before": "第 {line} 行 · 改動前",
+      "peek-added": "第 {line} 行 · 新增的內容",
+      "revert": "還原這段"
+    },
+    "notes": {
+      "where": "{name} · 第 {line} 行",
+      "placeholder": "這一行要怎麼改？",
+      "add": "加入備註",
+      "count": "{n} 則備註",
+      "send": "送給分格",
+      "send-title": "送給哪個分格",
+      "loading": "載入中…",
+      "awaiting-hint": "這個分格正在等你回答",
+      "status-idle": "閒置",
+      "status-running": "工作中",
+      "status-awaiting": "等你回答",
+      "status-starting": "啟動中",
+      "dock": "這個視窗的 AI",
+      "new-pane": "其他分格（閒置的或新開的）",
+      "no-targets": "目前沒有可以送的分格。",
+      "send-hint": "會附上檔案路徑、行號和那一行的內容。",
+      "remove": "移除備註",
+      "prompt-lead": "請依照下面的備註修改程式碼：",
+      "prompt-where": "{path} 第 {line} 行",
+      "too-long": "備註太多，一次送不完，請先刪掉幾則。",
+      "sent": "已送出 {n} 則備註",
+      "fail-busy": "那個分格還在忙，請稍後再送。",
+      "fail-gone": "找不到那個分格，請重新選一個。",
+      "fail-no-window": "請先開啟這個專案的主視窗。",
+      "fail": "備註沒有送出，請再試一次。"
+    },
+    "empty": {
+      "title": "開啟一個檔案開始編輯",
+      "subtitle": "從左側點選，或用下面的方式",
+      "quick-open": "快速開啟檔案",
+      "find-in-files": "全專案搜尋",
+      "problems": "問題清單",
+      "recent": "最近關閉"
+    },
+    "filter": {
+      "placeholder": "篩選檔案",
+      "clear": "清除篩選",
+      "count": "{n} 個檔案符合 · Esc 清除",
+      "count-more": "超過 {n} 個檔案符合，多打幾個字可以縮小範圍 · Esc 清除",
+      "none": "沒有符合的檔案"
+    }
   }
 }

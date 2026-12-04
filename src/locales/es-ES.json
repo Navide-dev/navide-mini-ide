@@ -9,5 +9,55 @@
     "pluginViews": {
       "unavailable": "Esta vista la proporciona un complemento de Navide y no se pudo abrir."
     }
+  },
+  "miniIde": {
+    "changes": {
+      "vs-commit": "comparado con el último commit",
+      "peek-before": "Línea {line} · antes del cambio",
+      "peek-added": "Línea {line} · líneas añadidas",
+      "revert": "Deshacer este cambio"
+    },
+    "notes": {
+      "where": "{name} · línea {line}",
+      "placeholder": "¿Qué hay que cambiar en esta línea?",
+      "add": "Añadir nota",
+      "count": "{n} nota | {n} notas",
+      "send": "Enviar a un pane",
+      "send-title": "A qué pane enviar",
+      "loading": "Cargando…",
+      "awaiting-hint": "Este pane espera tu respuesta",
+      "status-idle": "libre",
+      "status-running": "trabajando",
+      "status-awaiting": "esperándote",
+      "status-starting": "iniciando",
+      "dock": "IA de esta ventana",
+      "new-pane": "Otro pane (uno libre o uno nuevo)",
+      "no-targets": "Ahora no hay ningún pane al que enviar.",
+      "send-hint": "Se adjuntan la ruta del archivo, el número de línea y esa línea.",
+      "remove": "Quitar nota",
+      "prompt-lead": "Cambia el código como indican estas notas:",
+      "prompt-where": "{path} línea {line}",
+      "too-long": "Hay demasiadas notas para enviarlas de una vez. Quita algunas primero.",
+      "sent": "Se envió {n} nota | Se enviaron {n} notas",
+      "fail-busy": "Ese pane sigue ocupado. Vuelve a intentarlo en un momento.",
+      "fail-gone": "Ese pane ya no está. Elige otro.",
+      "fail-no-window": "Abre primero la ventana principal de este proyecto.",
+      "fail": "Las notas no se enviaron. Vuelve a intentarlo."
+    },
+    "empty": {
+      "title": "Abre un archivo para empezar a editar",
+      "subtitle": "Elige uno a la izquierda o usa una de estas opciones",
+      "quick-open": "Abrir un archivo rápidamente",
+      "find-in-files": "Buscar en todo el proyecto",
+      "problems": "Problemas",
+      "recent": "Cerrados recientemente"
+    },
+    "filter": {
+      "placeholder": "Filtrar archivos",
+      "clear": "Quitar el filtro",
+      "count": "{n} archivo coincide · Esc para quitar | {n} archivos coinciden · Esc para quitar",
+      "count-more": "Más de {n} archivo coincide, escribe más para acotar · Esc para quitar | Más de {n} archivos coinciden, escribe más para acotar · Esc para quitar",
+      "none": "Ningún archivo coincide"
+    }
   }
 }
