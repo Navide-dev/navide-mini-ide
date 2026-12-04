@@ -42,9 +42,11 @@ const emitManifest: Plugin = {
     const assetsDir = resolve(outputRoot, 'assets')
     mkdirSync(assetsDir, { recursive: true })
     copyFileSync(resolve(packageRoot, 'assets/mini-ide.png'), resolve(assetsDir, 'mini-ide.png'))
+    // The Marketplace detail page shows the packaged README.md.
+    copyFileSync(resolve(packageRoot, 'README.md'), resolve(outputRoot, 'README.md'))
     writeFileSync(
       resolve(outputRoot, 'artifact-files.json'),
-      `${JSON.stringify({ files: ['manifest.json', 'assets/mini-ide.png', ...outputFiles(resolve(outputRoot, 'frontend')).map((file) => `frontend/${file}`)] }, null, 2)}\n`,
+      `${JSON.stringify({ files: ['manifest.json', 'README.md', 'assets/mini-ide.png', ...outputFiles(resolve(outputRoot, 'frontend')).map((file) => `frontend/${file}`)] }, null, 2)}\n`,
     )
   },
 }

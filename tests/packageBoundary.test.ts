@@ -146,7 +146,7 @@ function collectFiles(directory: string): string[] {
 }
 
 function writeConsumerProject(project: string, packageRoot: string): void {
-  for (const file of ['package.json', 'tsconfig.json', 'vite.config.ts', 'manifest.json']) {
+  for (const file of ['package.json', 'tsconfig.json', 'vite.config.ts', 'manifest.json', 'README.md']) {
     cpSync(join(packageRoot, file), join(project, file))
   }
   cpSync(join(packageRoot, 'frontend'), join(project, 'frontend'), { recursive: true })
