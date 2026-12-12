@@ -798,7 +798,7 @@ async function sendLineNotes(target: NoteTarget): Promise<void> {
   }
   sendingNotes.value = true
   try {
-    const outcome = await dispatchNotes(prompt, target.agentKey, target.kind === 'pane' ? target.paneId : undefined)
+    const outcome = await dispatchNotes(prompt, target.agentKey)
     if (outcome.ok) sent()
     else if (outcome.reason !== 'USER_CANCELLED') toast(i18n.global.t(NOTE_FAILURES[outcome.reason] ?? 'miniIde.notes.fail'))
   } finally {

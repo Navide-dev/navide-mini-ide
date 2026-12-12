@@ -5,7 +5,6 @@ import type { LineNote } from '../lib/lineNotes'
 import { loadNoteTargets, type NoteTargets } from '../composables/paneTargets'
 
 export type NoteTarget =
-  | { kind: 'pane'; paneId: string; agentKey: string; name: string }
   | { kind: 'cli'; agentKey: string; name: string }
   | { kind: 'dock' }
 
@@ -30,9 +29,6 @@ async function toggle(which: 'notes' | 'targets'): Promise<void> {
 function pick(target: NoteTarget): void {
   open.value = ''
   emit('send', target)
-}
-function statusKey(status: string): string {
-  return ['idle', 'running', 'awaiting', 'starting'].includes(status) ? `miniIde.notes.status-${status}` : ''
 }
 function onDocMouseDown(event: MouseEvent): void {
   if (open.value && root.value && !root.value.contains(event.target as Node)) open.value = ''
@@ -64,18 +60,6 @@ onUnmounted(() => document.removeEventListener('mousedown', onDocMouseDown, true
       <div class="lnb-title">{{ $t('miniIde.notes.send-title') }}</div>
       <div v-if="!targets" class="lnb-empty">{{ $t('miniIde.notes.loading') }}</div>
       <template v-else>
-        <button
-          v-for="pane in targets.panes"
-          :key="pane.paneId"
-          class="lnb-item"
-          :disabled="pane.status === 'awaiting'"
-          :title="pane.status === 'awaiting' ? $t('miniIde.notes.awaiting-hint') : ''"
-          @click="pick({ kind: 'pane', paneId: pane.paneId, agentKey: pane.agentKey, name: pane.name })"
-        >
-          <span class="lnb-dot" :class="pane.status" />
-          <span class="lnb-name" v-truncate>{{ pane.name }}</span>
-          <span class="lnb-meta" v-truncate>{{ pane.agentLabel }}<template v-if="statusKey(pane.status)"> · {{ $t(statusKey(pane.status)) }}</template></span>
-        </button>
         <button v-if="dockReady" class="lnb-item" @click="pick({ kind: 'dock' })">
           <span class="lnb-dot idle" />
           <span class="lnb-name" v-truncate>{{ $t('miniIde.notes.dock') }}</span>
@@ -90,7 +74,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onDocMouseDown, true
           <span class="lnb-plus">＋</span>
           <span class="lnb-name" v-truncate>{{ cli.label }}</span>
         </button>
-        <div v-if="!targets.panes.length && !targets.clis.length && !dockReady" class="lnb-empty">{{ $t('miniIde.notes.no-targets') }}</div>
+        <div v-if="!targets.clis.length && !dockReady" class="lnb-empty">{{ $t('miniIde.notes.no-targets') }}</div>
       </template>
       <div class="lnb-foot">{{ $t('miniIde.notes.send-hint') }}</div>
     </div>
@@ -149,14 +133,10 @@ onUnmounted(() => document.removeEventListener('mousedown', onDocMouseDown, true
   cursor: pointer;
 }
 .lnb-item:hover:not(:disabled) { background: var(--accent-subtle, var(--bg-muted)); }
-.lnb-item:disabled { opacity: 0.5; cursor: default; }
 .lnb-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--text-muted); }
 .lnb-dot.idle { background: var(--success-fg, #3fb950); }
-.lnb-dot.running, .lnb-dot.starting { background: var(--accent-fg, #58a6ff); }
-.lnb-dot.awaiting { background: var(--attention-fg, #d29922); }
 .lnb-plus { width: 8px; flex-shrink: 0; color: var(--text-muted); text-align: center; }
 .lnb-name { min-width: 0; flex-shrink: 1; }
-.lnb-meta { min-width: 0; margin-left: auto; font-size: var(--font-xs, 12px); color: var(--text-muted); }
 .lnb-empty { padding: 6px 8px; color: var(--text-muted); }
 .lnb-foot { padding: 8px 6px 2px; font-size: 11.5px; color: var(--text-muted); }
 .lnb-note { display: flex; align-items: flex-start; gap: 4px; border-radius: 6px; }

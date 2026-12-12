@@ -5,6 +5,12 @@ IDE window.
 
 ## What's new
 
+### 1.1.1
+
+Updating no longer asks for a new permission. Notes now go to a CLI (an idle
+pane of it or a new one) or to the AI in this window; picking one particular
+pane from a list is gone.
+
 ### 1.1.0
 
 Updating asks you to allow one new permission: listing your panes, so a note
